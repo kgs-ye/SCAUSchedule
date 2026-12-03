@@ -22,7 +22,7 @@
 
 ## 从源码构建
 
-准备 JDK 17、Android SDK Platform 34 和 Build Tools 34.0.0，在项目根目录运行：
+准备 JDK 17、Android SDK Platform 34 和 Build Tools 34.0.0，Windows 下请把项目放在纯英文路径（例如 C:\src\SCAUSchedule）。在项目根目录运行：
 
 ```powershell
 .\gradlew.bat :app:testDebugUnitTest :app:assembleDebug
