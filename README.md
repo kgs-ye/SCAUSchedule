@@ -1,6 +1,9 @@
-# 华农课表 · SCAU Schedule
+**本项目完全由AI开发
 
-给华南农业大学同学用的 Android 课表。打开就能看今天在哪里上课，下次打开时即使没有网络，也能查看已同步的课表。本项目由个人开发，与学校教务系统独立。
+
+## 华农课表 · SCAU Schedule
+
+给华农校友用的 Android 课表。打开就能看今天在哪里上课，下次打开时即使没有网络，也能查看已同步的课表。本项目由GPT和Gemini开发，与学校教务系统独立。
 
 **[下载 Android 安装包](https://github.com/kgs-ye/SCAUSchedule/releases/latest/download/SCAUSchedule.apk)** · [版本记录](https://github.com/kgs-ye/SCAUSchedule/releases) · [反馈问题](https://github.com/kgs-ye/SCAUSchedule/issues)
 
