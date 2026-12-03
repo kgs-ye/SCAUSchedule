@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="brand_primary">#147562</color>
+    <color name="brand_primary_dark">#104F43</color>
+    <color name="brand_primary_soft">#DDF4EB</color>
+    <color name="bg_page">#F7FAF8</color>
+    <color name="bg_surface">#FFFFFF</color>
+    <color name="text_primary">#203830</color>
+    <color name="text_secondary">#50675E</color>
+    <color name="text_muted">#62766E</color>
+    <color name="grid_line">#DFEAE4</color>
+    <color name="today_column_bg">#EBF8F1</color>
+    <color name="now_line">#C05A46</color>
+</resources>

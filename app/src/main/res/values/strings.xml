@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">华农课表</string>
+    <string name="sync_title">同步教务课表</string>
+    <string name="extract_schedule">一键提取课表</string>
+    <string name="extract_hint">登录教务并打开课表页后，点击右侧提取</string>
+    <string name="sample_banner">示例课表 · 点击右上角「同步」导入你的真实课表</string>
+</resources>
