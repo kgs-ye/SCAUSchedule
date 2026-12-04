@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 386" width="760" height="386" role="img" aria-labelledby="title desc">
+<title id="title">华农课表 · 示例周课表</title>
+<desc id="desc">工作日五列视图，展示内置示例课表前四节的课程和教室。</desc>
+<g font-family="system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<rect x="0" y="0" width="760" height="386" rx="18" fill="#F7FAF8"/>
+<rect x="0" y="0" width="760" height="79" rx="18" fill="#E3F4EC"/>
+<text x="23" y="37" font-size="26" font-weight="700" fill="#174E41">第 1 周</text>
+<text x="24" y="63" font-size="15" font-weight="400" fill="#50675E">示例课表 · 上午节次</text>
+<rect x="620" y="23" width="62" height="34" rx="15" fill="#147562"/>
+<text x="635" y="46" font-size="16" font-weight="600" fill="white">同步</text>
+<rect x="693" y="23" width="45" height="34" rx="15" fill="#FFFFFF"/>
+<text x="706" y="46" font-size="20" font-weight="400" fill="#203830">⋯</text>
+<text x="110" y="111" font-size="16" font-weight="400" fill="#203830">周一</text>
+<text x="246" y="111" font-size="16" font-weight="400" fill="#203830">周二</text>
+<text x="382" y="111" font-size="16" font-weight="400" fill="#203830">周三</text>
+<text x="518" y="111" font-size="16" font-weight="400" fill="#203830">周四</text>
+<text x="654" y="111" font-size="16" font-weight="400" fill="#203830">周五</text>
+<text x="16" y="111" font-size="15" font-weight="400" fill="#203830">节次</text>
+<rect x="10" y="121" width="740" height="1" rx="0" fill="#DFEAE4"/>
+<text x="25" y="147" font-size="16" font-weight="400" fill="#203830">1</text>
+<text x="12" y="168" font-size="13" font-weight="400" fill="#50675E">08:00</text>
+<rect x="10" y="185" width="740" height="1" rx="0" fill="#DFEAE4"/>
+<text x="25" y="211" font-size="16" font-weight="400" fill="#203830">2</text>
+<text x="12" y="232" font-size="13" font-weight="400" fill="#50675E">08:45</text>
+<rect x="10" y="249" width="740" height="1" rx="0" fill="#DFEAE4"/>
+<text x="25" y="275" font-size="16" font-weight="400" fill="#203830">3</text>
+<text x="12" y="296" font-size="13" font-weight="400" fill="#50675E">09:55</text>
+<rect x="10" y="313" width="740" height="1" rx="0" fill="#DFEAE4"/>
+<text x="25" y="339" font-size="16" font-weight="400" fill="#203830">4</text>
+<text x="12" y="360" font-size="13" font-weight="400" fill="#50675E">10:40</text>
+<rect x="62" y="125" width="131" height="120" rx="13" fill="#D5F0DF"/>
+<text x="71" y="158" font-size="16" font-weight="650" fill="#214F3B">高等数学(上)</text>
+<text x="71" y="183" font-size="14" font-weight="400" fill="#214F3B">教三 201</text>
+<rect x="198" y="253" width="131" height="120" rx="13" fill="#FFE2CE"/>
+<text x="207" y="286" font-size="16" font-weight="650" fill="#743E29">大学英语</text>
+<text x="207" y="311" font-size="14" font-weight="400" fill="#743E29">教四 402</text>
+<rect x="334" y="125" width="131" height="120" rx="13" fill="#D9EAFB"/>
+<text x="343" y="158" font-size="16" font-weight="650" fill="#244E72">线性代数</text>
+<text x="343" y="183" font-size="14" font-weight="400" fill="#244E72">教三 105</text>
+<rect x="470" y="253" width="131" height="120" rx="13" fill="#E8DFF9"/>
+<text x="479" y="286" font-size="16" font-weight="650" fill="#54396E">计算机组成原理</text>
+<text x="479" y="311" font-size="14" font-weight="400" fill="#54396E">信息楼 401</text>
+<rect x="606" y="125" width="131" height="120" rx="13" fill="#F9EBBF"/>
+<text x="615" y="158" font-size="16" font-weight="650" fill="#634A18">软件工程导论</text>
+<text x="615" y="183" font-size="14" font-weight="400" fill="#634A18">教四 210</text>
+<rect x="62" y="253" width="131" height="120" rx="13" fill="#CDEEEB"/>
+<text x="71" y="286" font-size="16" font-weight="650" fill="#185857">C++程序设计</text>
+<text x="71" y="311" font-size="14" font-weight="400" fill="#185857">院楼 305</text>
+</g></svg>
