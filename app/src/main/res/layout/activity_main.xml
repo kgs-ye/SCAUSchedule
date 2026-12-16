@@ -13,8 +13,8 @@
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingHorizontal="14dp"
-        android:paddingTop="10dp"
-        android:paddingBottom="8dp">
+        android:paddingTop="12dp"
+        android:paddingBottom="10dp">
 
         <LinearLayout
             android:id="@+id/btnWeekSelector"
@@ -40,14 +40,13 @@
                     android:textSize="23sp"
                     android:textStyle="bold" />
 
-                <TextView
+                <ImageView
                     android:id="@+id/tvWeekChevron"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
                     android:layout_marginStart="4dp"
-                    android:text="▾"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="14sp" />
+                    android:contentDescription="选择周次"
+                    android:src="@drawable/ic_chevron_down" />
 
                 <TextView
                     android:id="@+id/btnBackToday"
@@ -55,11 +54,11 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="8dp"
                     android:background="@drawable/bg_today_header"
-                    android:paddingHorizontal="8dp"
-                    android:paddingVertical="2dp"
+                    android:paddingHorizontal="9dp"
+                    android:paddingVertical="3dp"
                     android:text="回本周"
                     android:textColor="@color/brand_primary"
-                    android:textSize="11sp"
+                    android:textSize="11.5sp"
                     android:textStyle="bold"
                     android:visibility="gone" />
             </LinearLayout>
@@ -68,7 +67,7 @@
                 android:id="@+id/tvSubtitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="1dp"
+                android:layout_marginTop="2dp"
                 android:ellipsize="end"
                 android:maxLines="1"
                 android:text="今日状态加载中"
@@ -76,51 +75,49 @@
                 android:textSize="12sp" />
         </LinearLayout>
 
-        <TextView
+        <ImageView
             android:id="@+id/btnPrevWeek"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
             android:background="@drawable/bg_pill_subtle"
-            android:gravity="center"
-            android:text="‹"
-            android:textColor="@color/text_primary"
-            android:textSize="18sp" />
+            android:contentDescription="上一周"
+            android:padding="10dp"
+            android:src="@drawable/ic_chevron_left" />
 
-        <TextView
+        <ImageView
             android:id="@+id/btnNextWeek"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
             android:layout_marginStart="6dp"
             android:background="@drawable/bg_pill_subtle"
-            android:gravity="center"
-            android:text="›"
-            android:textColor="@color/text_primary"
-            android:textSize="18sp" />
+            android:contentDescription="下一周"
+            android:padding="10dp"
+            android:src="@drawable/ic_chevron_right" />
 
         <TextView
             android:id="@+id/btnSync"
             android:layout_width="wrap_content"
-            android:layout_height="32dp"
+            android:layout_height="38dp"
             android:layout_marginStart="8dp"
             android:background="@drawable/bg_pill_primary"
+            android:drawablePadding="5dp"
+            android:drawableStart="@drawable/ic_sync"
             android:gravity="center"
-            android:paddingHorizontal="12dp"
+            android:paddingHorizontal="13dp"
             android:text="同步"
             android:textColor="@android:color/white"
             android:textSize="13sp"
             android:textStyle="bold" />
 
-        <TextView
+        <ImageView
             android:id="@+id/btnSettings"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
             android:layout_marginStart="6dp"
             android:background="@drawable/bg_pill_subtle"
-            android:gravity="center"
-            android:text="⋯"
-            android:textColor="@color/text_primary"
-            android:textSize="16sp"
-            android:textStyle="bold" />
+            android:contentDescription="设置与工具"
+            android:padding="9dp"
+            android:src="@drawable/ic_more_horiz" />
     </LinearLayout>
 
     <!-- 示例课表轻量提示条 -->
@@ -142,11 +139,16 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="end"
-        android:layout_marginEnd="8dp"
+        android:layout_marginTop="6dp"
+        android:layout_marginEnd="12dp"
+        android:layout_marginBottom="2dp"
+        android:background="@drawable/bg_pill_subtle"
         android:gravity="center"
-        android:padding="8dp"
+        android:paddingHorizontal="12dp"
+        android:paddingVertical="5dp"
         android:textColor="@color/brand_primary"
-        android:textSize="12sp"
+        android:textSize="11.5sp"
+        android:textStyle="bold"
         android:visibility="gone" />
 
     <!-- 星期表头（月份 + 周一~周日 + 日期） -->

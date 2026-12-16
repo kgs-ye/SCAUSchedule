@@ -10,6 +10,7 @@ import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.widget.EditText
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -87,7 +88,7 @@ class SettingsActivity : AppCompatActivity() {
                 Triple("成绩查询", "独立页面查看各学期成绩、已修学分与加权 GPA") {
                     startActivity(Intent(this, GradesActivity::class.java))
                 },
-                Triple("重新从教务系统同步课表", "支持校外 WebVPN 与校内直连一键拉取") {
+                Triple("重新从教务系统同步课表", "登录校外 VPN 后进入教务系统") {
                     syncLauncher.launch(Intent(this, JwxtSyncActivity::class.java))
                 }
             )
@@ -107,7 +108,7 @@ class SettingsActivity : AppCompatActivity() {
                 },
                 Triple("关于华农课表", "${data.termName} · 已缓存 ${data.courses.size} 个时段") {
                     AlertDialog.Builder(this)
-                        .setTitle("华农课表 v1.2")
+                        .setTitle("华农课表 v1.2.2")
                         .setMessage(
                             "简洁轻快的华南农业大学课表与成绩工具。\n\n" +
                                 "· 支持桌面小组件（在手机桌面长按添加「华农课表」）\n" +
@@ -278,17 +279,22 @@ class SettingsActivity : AppCompatActivity() {
         card.layoutParams = cardLp
 
         rows.forEachIndexed { idx, (title, subtitle, onClick) ->
+            val selectableBg = TypedValue()
+            theme.resolveAttribute(android.R.attr.selectableItemBackground, selectableBg, true)
             val row = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
-                setPadding((14 * density).toInt(), (13 * density).toInt(), (14 * density).toInt(), (13 * density).toInt())
+                setBackgroundResource(selectableBg.resourceId)
+                setPadding((16 * density).toInt(), (14 * density).toInt(), (14 * density).toInt(), (14 * density).toInt())
                 isClickable = true
                 isFocusable = true
                 setOnClickListener { onClick() }
             }
             val textCol = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
-                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                    marginEnd = (8 * density).toInt()
+                }
             }
             val tvTitle = TextView(this).apply {
                 text = title
@@ -299,14 +305,16 @@ class SettingsActivity : AppCompatActivity() {
                 text = subtitle
                 setTextColor(ContextCompat.getColor(this@SettingsActivity, R.color.text_muted))
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+                setPadding(0, (2 * density).toInt(), 0, 0)
             }
             textCol.addView(tvTitle)
             textCol.addView(tvSub)
 
-            val arrow = TextView(this).apply {
-                text = "›"
-                setTextColor(ContextCompat.getColor(this@SettingsActivity, R.color.text_muted))
-                setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
+            val arrow = ImageView(this).apply {
+                setImageResource(R.drawable.ic_chevron_right)
+                alpha = 0.45f
+                val iconSize = (18 * density).toInt()
+                layoutParams = LinearLayout.LayoutParams(iconSize, iconSize)
             }
             row.addView(textCol)
             row.addView(arrow)
@@ -314,10 +322,10 @@ class SettingsActivity : AppCompatActivity() {
 
             if (idx < rows.lastIndex) {
                 val divider = View(this).apply {
-                    setBackgroundColor(ContextCompat.getColor(this@SettingsActivity, R.color.grid_line))
+                    setBackgroundColor(ContextCompat.getColor(this@SettingsActivity, R.color.divider_soft))
                 }
                 val dLp = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 1).apply {
-                    marginStart = (14 * density).toInt()
+                    marginStart = (16 * density).toInt()
                 }
                 card.addView(divider, dLp)
             }

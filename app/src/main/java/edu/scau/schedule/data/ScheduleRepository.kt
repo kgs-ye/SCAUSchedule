@@ -187,6 +187,26 @@ class ScheduleRepository(private val context: Context) {
             }
         }
 
+        // 教务处校历 https://jwc.scau.edu.cn/2026/0427/c6957a433190/page.htm
+        fun startForImport(term: String, previous: String, today: String = formatDate(Calendar.getInstance())): String {
+            val fall = "2026-08-31"
+            val spring = "2027-02-22"
+            val fallback = previous.ifBlank { defaultSemesterStartMonday() }
+            if (term.isBlank() || term == "华南农业大学") {
+                return when (today) {
+                    in fall.."2027-01-17" -> fall
+                    in spring.."2027-07-11" -> spring
+                    else -> fallback
+                }
+            }
+            if (!Regex("""2026\s*[-—~至]\s*2027""").containsMatchIn(term)) return fallback
+            return when {
+                Regex("""[一1]\s*学期""").containsMatchIn(term) -> fall
+                Regex("""[二2]\s*学期""").containsMatchIn(term) -> spring
+                else -> fallback
+            }
+        }
+
         fun defaultSemesterStartMonday(): String {
             // 默认将当前所在周设为第1周的周一，或按当前日期推算本学期大概起始周一
             val cal = Calendar.getInstance(Locale.CHINA)

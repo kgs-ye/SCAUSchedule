@@ -63,7 +63,7 @@ class TodayScheduleWidget : AppWidgetProvider() {
 
             val todayRemaining = data.courses
                 .filter { it.dayOfWeek == todayDow && it.isInWeek(currentWeek) }
-                .filter { ScauTimeTable.getSection(it.endSection).endMinutes >= nowMin }
+                .filter { ScauTimeTable.getSection(it.endSection).endMinutes > nowMin }
                 .sortedBy { it.startSection }
 
             val showTomorrow = todayRemaining.isEmpty() && now.get(Calendar.HOUR_OF_DAY) >= 19

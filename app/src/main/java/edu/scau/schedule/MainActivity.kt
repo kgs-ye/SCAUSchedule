@@ -23,6 +23,7 @@ import edu.scau.schedule.data.ScheduleRepository
 import edu.scau.schedule.model.Course
 import edu.scau.schedule.model.ScauTimeTable
 import edu.scau.schedule.model.ScheduleData
+import edu.scau.schedule.ui.CoursePalette
 import edu.scau.schedule.ui.TimetableView
 import java.util.Calendar
 import java.util.Locale
@@ -51,7 +52,7 @@ class MainActivity : AppCompatActivity() {
         override fun run() {
             updateTodaySubtitle()
             timetableView.refreshTimeIndicator()
-            tickHandler.postDelayed(this, 60_000L)
+            tickHandler.postDelayed(this, 60_000L - System.currentTimeMillis() % 60_000L)
         }
     }
 
@@ -148,7 +149,16 @@ class MainActivity : AppCompatActivity() {
         val next = (selectedWeek + delta).coerceIn(1, scheduleData.totalWeeks)
         if (next != selectedWeek) {
             selectedWeek = next
+            val shiftPx = (if (delta > 0) 24f else -24f) * resources.displayMetrics.density
+            timetableView.animate().cancel()
+            timetableView.alpha = 0.35f
+            timetableView.translationX = shiftPx
             renderCurrentWeek()
+            timetableView.animate()
+                .alpha(1f)
+                .translationX(0f)
+                .setDuration(160L)
+                .start()
         }
     }
 
@@ -265,6 +275,8 @@ class MainActivity : AppCompatActivity() {
     private fun showCourseDetail(course: Course) {
         val dialog = BottomSheetDialog(this)
         val view = layoutInflater.inflate(R.layout.dialog_course_detail, null)
+        val (_, _, accentHex) = CoursePalette.get(course.colorIndex)
+        view.findViewById<View>(R.id.viewDetailAccent).setBackgroundColor(Color.parseColor(accentHex))
         view.findViewById<TextView>(R.id.tvDetailName).text = course.name
         val dayLabel = ScauTimeTable.dayLabels.getOrElse(course.dayOfWeek - 1) { "周${course.dayOfWeek}" }
         val secRange = if (course.startSection == course.endSection) {
@@ -273,13 +285,13 @@ class MainActivity : AppCompatActivity() {
             "第${course.startSection}-${course.endSection}节"
         }
         val clockRange = ScauTimeTable.formatRange(course.startSection, course.endSection)
-        view.findViewById<TextView>(R.id.tvDetailTime).text = "时间：$dayLabel $secRange（$clockRange）"
+        view.findViewById<TextView>(R.id.tvDetailTime).text = "$dayLabel $secRange · $clockRange"
         view.findViewById<TextView>(R.id.tvDetailRoom).text =
-            "教室：${course.room.ifBlank { "未注明" }}"
+            course.room.ifBlank { "未注明教室" }
         view.findViewById<TextView>(R.id.tvDetailTeacher).text =
-            "教师：${course.teacher.ifBlank { "未注明" }}"
+            course.teacher.ifBlank { "未注明教师" }
         view.findViewById<TextView>(R.id.tvDetailWeeks).text =
-            "周次：${course.weeksText.ifBlank { "全周" }}"
+            course.weeksText.ifBlank { "全周" }
 
         view.findViewById<View>(R.id.btnEditCourse).setOnClickListener {
             dialog.dismiss()
@@ -289,6 +301,10 @@ class MainActivity : AppCompatActivity() {
             }
         }
         dialog.setContentView(view)
+        dialog.setOnShowListener {
+            dialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
+                ?.setBackgroundColor(Color.TRANSPARENT)
+        }
         dialog.show()
     }
 
@@ -351,6 +367,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setupHorizontalSwipe() {
+        val minSwipePx = 72f * resources.displayMetrics.density
         val detector = GestureDetector(this, object : GestureDetector.SimpleOnGestureListener() {
             override fun onFling(
                 e1: MotionEvent?,
@@ -361,7 +378,7 @@ class MainActivity : AppCompatActivity() {
                 if (e1 == null) return false
                 val dx = e2.x - e1.x
                 val dy = e2.y - e1.y
-                if (abs(dx) > abs(dy) * 1.4f && abs(dx) > 120f && abs(velocityX) > 200f) {
+                if (abs(dx) > abs(dy) * 1.25f && abs(dx) > minSwipePx && abs(velocityX) > 160f) {
                     if (dx < 0) shiftWeek(1) else shiftWeek(-1)
                     return true
                 }

@@ -4,18 +4,13 @@ import android.annotation.SuppressLint
 import android.app.AlertDialog
 import android.graphics.Color
 import android.os.Bundle
-import android.util.TypedValue
-import android.view.KeyEvent
 import android.view.View
-import android.view.inputmethod.EditorInfo
 import android.webkit.CookieManager
 import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
-import android.widget.EditText
-import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
@@ -31,7 +26,6 @@ import edu.scau.schedule.scraper.ScauScheduleExtractor
 class JwxtSyncActivity : AppCompatActivity() {
 
     private lateinit var webView: WebView
-    private lateinit var etUrl: EditText
     private lateinit var progressBar: ProgressBar
     private lateinit var tvExtractStatus: TextView
     private lateinit var btnExtract: TextView
@@ -41,15 +35,8 @@ class JwxtSyncActivity : AppCompatActivity() {
     private var useDesktopUa = true
     private var syncMode = MODE_SCHEDULE
 
-    private val quickEntries = listOf(
-        "校外VPN(教务)" to "https://jwxt-scau-edu-cn-s.vpn.scau.edu.cn:8118/",
-        "校外VPN(门户)" to "https://i-scau-edu-cn-s.vpn.scau.edu.cn:8118/",
-        "校外VPN首页" to "https://vpn.scau.edu.cn/",
-        "校内教务(jwxt)" to "https://jwxt.scau.edu.cn/",
-        "校内直连(jwzf)" to "https://jwzf.scau.edu.cn/"
-    )
-
     companion object {
+        private const val VPN_URL = "https://vpn.scau.edu.cn/"
         const val EXTRA_MODE = "sync_mode"
         const val MODE_SCHEDULE = "schedule"
         const val MODE_GRADES = "grades"
@@ -68,7 +55,6 @@ class JwxtSyncActivity : AppCompatActivity() {
         repository = ScheduleRepository(this)
         syncMode = intent.getStringExtra(EXTRA_MODE) ?: MODE_SCHEDULE
         webView = findViewById(R.id.webView)
-        etUrl = findViewById(R.id.etUrl)
         progressBar = findViewById(R.id.progressBar)
         tvExtractStatus = findViewById(R.id.tvExtractStatus)
         btnExtract = findViewById(R.id.btnExtract)
@@ -87,42 +73,11 @@ class JwxtSyncActivity : AppCompatActivity() {
             webView.reload()
         }
 
-        etUrl.setOnEditorActionListener { _, actionId, event ->
-            if (actionId == EditorInfo.IME_ACTION_GO ||
-                (event != null && event.keyCode == KeyEvent.KEYCODE_ENTER && event.action == KeyEvent.ACTION_DOWN)
-            ) {
-                loadUserUrl(etUrl.text.toString())
-                true
-            } else {
-                false
-            }
-        }
-
+        findViewById<View>(R.id.btnVpn).setOnClickListener { webView.loadUrl(VPN_URL) }
         btnExtract.setOnClickListener { triggerExtract() }
 
-        setupQuickLinks()
         setupWebView()
-        loadUserUrl(quickEntries.first().second)
-    }
-
-    private fun setupQuickLinks() {
-        val row = findViewById<LinearLayout>(R.id.quickLinksRow)
-        val density = resources.displayMetrics.density
-        for ((label, url) in quickEntries) {
-            val chip = TextView(this).apply {
-                text = label
-                setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
-                setTextColor(ContextCompat.getColor(this@JwxtSyncActivity, R.color.brand_primary_dark))
-                background = ContextCompat.getDrawable(this@JwxtSyncActivity, R.drawable.bg_today_header)
-                setPadding((10 * density).toInt(), (5 * density).toInt(), (10 * density).toInt(), (5 * density).toInt())
-                setOnClickListener { loadUserUrl(url) }
-            }
-            val lp = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { marginEnd = (8 * density).toInt() }
-            row.addView(chip, lp)
-        }
+        webView.loadUrl(VPN_URL)
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -156,14 +111,9 @@ class JwxtSyncActivity : AppCompatActivity() {
         webView.webViewClient = object : WebViewClient() {
             override fun onPageFinished(view: WebView?, url: String?) {
                 super.onPageFinished(view, url)
-                if (!url.isNullOrBlank()) {
-                    etUrl.setText(url)
-                    if (url.contains("/jwglxt/")) {
-                        tvExtractStatus.text = "已进入教务系统，随时可点右侧「一键提取课表」"
-                        tvExtractStatus.setTextColor(
-                            ContextCompat.getColor(this@JwxtSyncActivity, R.color.brand_primary)
-                        )
-                    }
+                if (url?.contains("/jwglxt/") == true) {
+                    tvExtractStatus.text = "已进入教务系统，请打开对应页面后点「${btnExtract.text}」"
+                    tvExtractStatus.setTextColor(ContextCompat.getColor(this@JwxtSyncActivity, R.color.brand_primary))
                 }
             }
         }
@@ -172,18 +122,6 @@ class JwxtSyncActivity : AppCompatActivity() {
     private fun applyUa() {
         webView.settings.userAgentString = if (useDesktopUa) DESKTOP_UA else MOBILE_UA
         btnUaToggle.text = if (useDesktopUa) "电脑版" else "手机版"
-    }
-
-    private fun loadUserUrl(raw: String) {
-        val trimmed = raw.trim()
-        if (trimmed.isEmpty()) return
-        val fullUrl = if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
-            trimmed
-        } else {
-            "https://$trimmed"
-        }
-        etUrl.setText(fullUrl)
-        webView.loadUrl(fullUrl)
     }
 
     private fun triggerExtract() {
@@ -237,11 +175,14 @@ class JwxtSyncActivity : AppCompatActivity() {
             val parsed = ScheduleParser.parseExtractedPayload(rawJson)
             val uniqueNames = parsed.courses.map { it.name }.toSet().size
             val old = repository.load()
+            val start = ScheduleRepository.startForImport(parsed.termName, old.semesterStartDate)
+            val week = ScheduleRepository.computeCurrentWeek(start, old.totalWeeks)
 
             AlertDialog.Builder(this)
                 .setTitle("提取成功")
                 .setMessage(
                     "学期：${parsed.termName}\n" +
+                        "第 1 周周一：$start（当前第 $week 周）\n" +
                         "共识别 $uniqueNames 门课程（${parsed.courses.size} 个上课时段）。\n\n" +
                         "是否保存并替换当前离线课表？"
                 )
@@ -249,9 +190,7 @@ class JwxtSyncActivity : AppCompatActivity() {
                     val newData = ScheduleData(
                         termName = parsed.termName,
                         totalWeeks = old.totalWeeks,
-                        semesterStartDate = old.semesterStartDate.ifBlank {
-                            ScheduleRepository.defaultSemesterStartMonday()
-                        },
+                        semesterStartDate = start,
                         updatedAt = System.currentTimeMillis(),
                         isSample = false,
                         courses = parsed.courses

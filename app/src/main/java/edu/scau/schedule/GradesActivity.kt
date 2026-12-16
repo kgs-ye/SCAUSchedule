@@ -2,6 +2,7 @@ package edu.scau.schedule
 
 import android.content.Intent
 import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.util.TypedValue
 import android.view.Gravity
@@ -127,23 +128,25 @@ class GradesActivity : AppCompatActivity() {
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            background = ContextCompat.getDrawable(this@GradesActivity, R.drawable.bg_widget_card)
-            setPadding((14 * density).toInt(), (12 * density).toInt(), (14 * density).toInt(), (12 * density).toInt())
+            background = ContextCompat.getDrawable(this@GradesActivity, R.drawable.bg_surface_card)
+            setPadding((15 * density).toInt(), (13 * density).toInt(), (15 * density).toInt(), (13 * density).toInt())
         }
         val lp = LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT,
             LinearLayout.LayoutParams.WRAP_CONTENT
-        ).apply { bottomMargin = (8 * density).toInt() }
+        ).apply { bottomMargin = (10 * density).toInt() }
         row.layoutParams = lp
 
         val left = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                marginEnd = (10 * density).toInt()
+            }
         }
         val tvName = TextView(this).apply {
             text = item.courseName
             setTextColor(ContextCompat.getColor(this@GradesActivity, R.color.text_primary))
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 14.5f)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
             paint.isFakeBoldText = true
         }
         val metaText = buildString {
@@ -154,31 +157,38 @@ class GradesActivity : AppCompatActivity() {
         val tvMeta = TextView(this).apply {
             text = metaText
             setTextColor(ContextCompat.getColor(this@GradesActivity, R.color.text_secondary))
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+            setPadding(0, (3 * density).toInt(), 0, 0)
         }
         left.addView(tvName)
         left.addView(tvMeta)
 
         val right = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            gravity = Gravity.END
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding((10 * density).toInt(), (6 * density).toInt(), (10 * density).toInt(), (6 * density).toInt())
         }
         val scoreNum = item.scoreText.toDoubleOrNull()
-        val scoreColor = when {
-            scoreNum != null && scoreNum < 60 -> Color.parseColor("#DC2626")
-            scoreNum != null && scoreNum >= 85 -> ContextCompat.getColor(this@GradesActivity, R.color.brand_primary)
-            else -> ContextCompat.getColor(this@GradesActivity, R.color.text_primary)
+        val (scoreColor, scoreBg) = when {
+            scoreNum != null && scoreNum < 60 -> Color.parseColor("#DC2626") to Color.parseColor("#FEE2E2")
+            scoreNum != null && scoreNum >= 85 -> ContextCompat.getColor(this@GradesActivity, R.color.brand_primary) to ContextCompat.getColor(this@GradesActivity, R.color.brand_primary_soft)
+            else -> ContextCompat.getColor(this@GradesActivity, R.color.text_primary) to ContextCompat.getColor(this@GradesActivity, R.color.surface_subtle)
+        }
+        right.background = GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            cornerRadius = 12f * density
+            setColor(scoreBg)
         }
         val tvScore = TextView(this).apply {
             text = item.scoreText
             setTextColor(scoreColor)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)
             paint.isFakeBoldText = true
         }
         val tvGpa = TextView(this).apply {
             text = item.gpa?.let { "绩点 ${String.format(Locale.CHINA, "%.2f", it)}" } ?: ""
             setTextColor(ContextCompat.getColor(this@GradesActivity, R.color.text_muted))
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f)
         }
         right.addView(tvScore)
         if (item.gpa != null) right.addView(tvGpa)

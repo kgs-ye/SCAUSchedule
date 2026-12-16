@@ -93,7 +93,7 @@ object ScauTimeTable {
         for (c in todayCourses) {
             val startMin = getSection(c.startSection).startMinutes
             val endMin = getSection(c.endSection).endMinutes
-            if (nowMinutes in startMin..endMin) {
+            if (nowMinutes in startMin until endMin) {
                 val roomPart = if (c.room.isNotBlank()) " · ${c.room}" else ""
                 return "正在上：${c.name}$roomPart"
             }

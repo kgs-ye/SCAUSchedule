@@ -1,14 +1,17 @@
 package edu.scau.schedule.ui
 
 import android.content.Context
+import android.content.res.ColorStateList
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.RippleDrawable
 import android.text.TextUtils
 import android.util.AttributeSet
 import android.util.TypedValue
 import android.view.Gravity
+import android.view.View
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -41,8 +44,12 @@ class TimetableView @JvmOverloads constructor(
     private var onCourseClick: ((Course) -> Unit)? = null
 
     private val gridPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = context.getColor(R.color.grid_line)
-        strokeWidth = dpF(0.75f)
+        color = context.getColor(R.color.divider_soft)
+        strokeWidth = dpF(0.65f)
+    }
+    private val periodDividerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = context.getColor(R.color.period_divider)
+        strokeWidth = dpF(1.6f)
     }
     private val todayBgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = context.getColor(R.color.today_column_bg)
@@ -50,7 +57,13 @@ class TimetableView @JvmOverloads constructor(
     }
     private val nowLinePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = context.getColor(R.color.now_line)
-        strokeWidth = dpF(1.6f)
+        strokeWidth = dpF(1.8f)
+    }
+    private val nowDotHaloPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = context.getColor(R.color.now_line).let {
+            Color.argb(55, Color.red(it), Color.green(it), Color.blue(it))
+        }
+        style = Paint.Style.FILL
     }
     private val nowDotPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = context.getColor(R.color.now_line)
@@ -115,10 +128,15 @@ class TimetableView @JvmOverloads constructor(
             canvas.drawRect(left, 0f, left + dayColW, gridBottom, todayBgPaint)
         }
 
-        // 2. 水平节次分隔线
+        // 2. 水平节次分隔线（第5节午休、第12节晚课前加粗时段线）
         for (i in 1..visibleSections) {
             val y = i * rowHeightPx.toFloat()
-            canvas.drawLine(0f, y, totalW, y, gridPaint)
+            val paint = if (i == 5 || (i == 12 && visibleSections > 12)) {
+                periodDividerPaint
+            } else {
+                gridPaint
+            }
+            canvas.drawLine(0f, y, totalW, y, paint)
         }
 
         // 3. 垂直列分隔线
@@ -140,7 +158,8 @@ class TimetableView @JvmOverloads constructor(
         val columnWidth = (width - timeColWidthPx).toFloat() / dayCount
         val left = timeColWidthPx + (highlightDayOfWeek - 1) * columnWidth
         canvas.drawLine(left, y, left + columnWidth, y, nowLinePaint)
-        canvas.drawCircle(left + dpF(2f), y, dpF(2.5f), nowDotPaint)
+        canvas.drawCircle(left + dpF(3f), y, dpF(5.5f), nowDotHaloPaint)
+        canvas.drawCircle(left + dpF(3f), y, dpF(2.8f), nowDotPaint)
     }
 
     private fun rebuildChildren() {
@@ -200,40 +219,61 @@ class TimetableView @JvmOverloads constructor(
             val cardHeight = span * rowHeightPx - pad * 2
 
             val (bgHex, fgHex, accentHex) = CoursePalette.get(course.colorIndex)
+            val accentColor = Color.parseColor(accentHex)
+            val rippleColor = Color.argb(45, Color.red(accentColor), Color.green(accentColor), Color.blue(accentColor))
+            val cardShape = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = dpF(11f)
+                setColor(Color.parseColor(bgHex))
+                setStroke(
+                    dp(1f),
+                    Color.argb(55, Color.red(accentColor), Color.green(accentColor), Color.blue(accentColor))
+                )
+            }
 
             val card = LinearLayout(context).apply {
-                orientation = LinearLayout.VERTICAL
-                setPadding(dp(4.5f), dp(4f), dp(4f), dp(4f))
-                background = GradientDrawable().apply {
-                    shape = GradientDrawable.RECTANGLE
-                    cornerRadius = dpF(10f)
-                    setColor(Color.parseColor(bgHex))
-                    setStroke(dp(1f), Color.parseColor(accentHex).let {
-                        Color.argb(65, Color.red(it), Color.green(it), Color.blue(it))
-                    })
-                }
+                orientation = LinearLayout.HORIZONTAL
+                setPadding(dp(4f), dp(5f), dp(4.5f), dp(5f))
+                background = RippleDrawable(ColorStateList.valueOf(rippleColor), cardShape, null)
                 isClickable = true
                 isFocusable = true
                 setOnClickListener { onCourseClick?.invoke(course) }
+            }
+
+            val accentBar = View(context).apply {
+                background = GradientDrawable().apply {
+                    shape = GradientDrawable.RECTANGLE
+                    cornerRadius = dpF(2f)
+                    setColor(accentColor)
+                }
+            }
+            val barLp = LinearLayout.LayoutParams(dp(3f), LinearLayout.LayoutParams.MATCH_PARENT).apply {
+                marginEnd = dp(4f)
+            }
+            card.addView(accentBar, barLp)
+
+            val contentCol = LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f)
             }
 
             val tvName = TextView(context).apply {
                 text = course.name
                 includeFontPadding = false
                 setTextColor(Color.parseColor(fgHex))
-                setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f)
                 paint.isFakeBoldText = true
                 maxLines = if (span >= 3) 4 else if (span == 2) 3 else 2
                 ellipsize = TextUtils.TruncateAt.END
-                setLineSpacing(0f, 1.05f)
+                setLineSpacing(0f, 1.06f)
             }
-            card.addView(tvName)
+            contentCol.addView(tvName)
 
             if (course.room.isNotBlank()) {
                 val tvRoom = TextView(context).apply {
                     text = course.room
                     setTextColor(Color.parseColor(fgHex))
-                    alpha = 0.82f
+                    alpha = 0.85f
                     setTextSize(TypedValue.COMPLEX_UNIT_SP, 9.5f)
                     maxLines = if (span == 1) 1 else 2
                     includeFontPadding = false
@@ -242,9 +282,11 @@ class TimetableView @JvmOverloads constructor(
                 val rLp = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT
-                ).apply { topMargin = dp(2f) }
-                card.addView(tvRoom, rLp)
+                ).apply { topMargin = dp(2.5f) }
+                contentCol.addView(tvRoom, rLp)
             }
+
+            card.addView(contentCol)
 
             val lp = LayoutParams(cardWidth.coerceAtLeast(dp(20f)), cardHeight.coerceAtLeast(dp(20f))).apply {
                 leftMargin = cardLeft

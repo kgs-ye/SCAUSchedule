@@ -22,18 +22,23 @@
             android:maxLines="1"
             android:text="今日课表"
             android:textColor="@color/brand_primary"
-            android:textSize="15sp"
+            android:textSize="14.5sp"
             android:textStyle="bold" />
 
-        <TextView
+        <ImageView
             android:id="@+id/btnWidgetRefresh"
-            android:layout_width="24dp"
-            android:layout_height="24dp"
-            android:gravity="center"
-            android:text="↻"
-            android:textColor="@color/text_secondary"
-            android:textSize="14sp" />
+            android:layout_width="26dp"
+            android:layout_height="26dp"
+            android:contentDescription="刷新小组件"
+            android:padding="4dp"
+            android:src="@drawable/ic_refresh" />
     </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginTop="6dp"
+        android:background="@color/divider_soft" />
 
     <TextView
         android:id="@+id/tvWidgetEmpty"
@@ -60,9 +65,10 @@
             android:layout_height="wrap_content"
             android:ellipsize="end"
             android:maxLines="1"
-            android:paddingVertical="2dp"
+            android:paddingVertical="3dp"
             android:textColor="@color/text_primary"
-            android:textSize="12sp" />
+            android:textSize="12.5sp"
+            android:textStyle="bold" />
 
         <TextView
             android:id="@+id/tvWidgetRow2"
@@ -70,7 +76,7 @@
             android:layout_height="wrap_content"
             android:ellipsize="end"
             android:maxLines="1"
-            android:paddingVertical="2dp"
+            android:paddingVertical="3dp"
             android:textColor="@color/text_primary"
             android:textSize="12sp" />
 
@@ -80,7 +86,7 @@
             android:layout_height="wrap_content"
             android:ellipsize="end"
             android:maxLines="1"
-            android:paddingVertical="2dp"
+            android:paddingVertical="3dp"
             android:textColor="@color/text_primary"
             android:textSize="12sp" />
 
@@ -90,7 +96,7 @@
             android:layout_height="wrap_content"
             android:ellipsize="end"
             android:maxLines="1"
-            android:paddingVertical="2dp"
+            android:paddingVertical="3dp"
             android:textColor="@color/text_secondary"
             android:textSize="11.5sp" />
     </LinearLayout>
